@@ -1,3 +1,4 @@
+import argparse
 import time
 import threading
 from pynput import keyboard
@@ -6,6 +7,8 @@ from pynput.mouse import Controller, Button
 
 class AutoClicker:
     def __init__(self, cps=10):
+        if cps <= 0:
+            raise ValueError("CPS must be a positive integer")
         self.cps = cps
         self.delay = 1.0 / cps
         self.running = False
@@ -73,10 +76,14 @@ def listen_keyboard(clicker):
 
 
 def main():
-    cps = int(input("Enter CPS: "))
+    parser = argparse.ArgumentParser(description="Simple cross-platform auto-clicker")
+    parser.add_argument("--cps", type=int, default=None, help="Clicks per second (positive integer)")
+    args = parser.parse_args()
+
+    cps = args.cps if args.cps is not None else int(input("Enter CPS: "))
     clicker = AutoClicker(cps)
 
-    print("SPACE → toggle | ESC → exit")
+    print("SPACE -> toggle | ESC -> exit")
 
     listen_keyboard(clicker)
 
